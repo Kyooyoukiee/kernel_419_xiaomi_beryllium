@@ -16,6 +16,17 @@ Two builds from one source: **KSU** (`CONFIG_KSU=y`) and **NonKSU** (no root).
 
 ---
 
+## NoMount upgrade
+
+- **NoMount**: replaced the old in-tree NoMount (v10, netlink, VFS hooks in
+  `readdir/stat/d_path/statfs/namei/task_mmu`) with maxsteeel/nomount v2.4.0
+  (wire protocol v24, keyring-based, self-contained `i_op/s_op` hijack, no VFS
+  hooks needed). Now lives in `fs/nomount/`, `CONFIG_NOMOUNT=y`.
+- The NoMount metamodule from the maxsteeel release (userspace `nm`) must be
+  used with this kernel; the old v10 userspace no longer talks to the driver.
+
+---
+
 ## 20261108 - 20261109 (v1)
 
 - **Version name**: uname reads `5.10.245-akedore-v1-KSU-SUSFS` (`-v1-KSU`,
