@@ -25,6 +25,17 @@ Two builds from one source: **KSU** (`CONFIG_KSU=y`) and **NonKSU** (no root).
 - The NoMount metamodule from the maxsteeel release (userspace `nm`) must be
   used with this kernel; the old v10 userspace no longer talks to the driver.
 
+## BakaSU upgrade
+
+- **Root**: ReSukiSU (239e1e8, 35171) replaced by BakaSU (fa2d5e6).
+- **SUSFS**: ported sus_path_uid_filter and priority_uid_filter to the 4.19
+  SUSFS v2.3.0 tree (from INFIYOP/android_kernel_xiaomi_sdm660_419 db608a4a).
+  Files: fs/susfs.c, include/linux/susfs.h, include/linux/susfs_def.h,
+  kernel/sys.c, block/ioprio.c.
+- **defconfig**: CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS=y and
+  CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER=y (BakaSU defaults HIDE_SYMBOLS off).
+- Manager: BakaSU latest version.
+
 ---
 
 ## 20261108 - 20261109 (v1)
