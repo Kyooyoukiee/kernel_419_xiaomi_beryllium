@@ -5,6 +5,10 @@
 # Needs an LLVM/clang toolchain (tested: Neutron clang 24) in $CLANG_DIR/bin, plus aarch64/arm GNU binutils prefixes.
 # Output: out[-nosu]/arch/arm64/boot/Image.gz-dtb (flash with AnyKernel3).
 set -e
+MODBY=${MODBY:-Kyooyoukiee}
+REV=${REV:-v1-nomount}
+export KBUILD_BUILD_USER=${MODBY}
+export KBUILD_BUILD_HOST=github
 VARIANT=${1:-ksu}; S=$(cd "$(dirname "$0")" && pwd)
 case $VARIANT in ksu) O=out ;; nosu) O=out-nosu ;; *) echo "usage: $0 [ksu|nosu]"; exit 1 ;; esac
 PROFILE=${PROFILE:-std}
@@ -17,10 +21,10 @@ export KCFLAGS="-Wno-error"
 $M beryllium_defconfig
 if [ $VARIANT = ksu ]; then
   # backslashxx/KernelSU 32704 (official-compatible): source hooks + LSM hooks, no kprobes / branch-link / syscall-table tricks
-  "$S/scripts/config" --file "$S/$O/.config" --set-str LOCALVERSION "-akedore-umrsrn-v1$ED-KSU" $AB FSOCIETY_GPU_AUTOBOOST -e KSU -e KSU_LSM_SECURITY_HOOKS \
+  "$S/scripts/config" --file "$S/$O/.config" --set-str LOCALVERSION "-akedore-umrsrn-$MODBY-$REV$ED-KSU" $AB FSOCIETY_GPU_AUTOBOOST -e KSU -e KSU_LSM_SECURITY_HOOKS \
     -d KSU_KPROBES_KSUD -d KSU_HACK_ARM64_BRANCH_LINK -d KSU_TAMPER_SYSCALL_TABLE
 else
-  "$S/scripts/config" --file "$S/$O/.config" --set-str LOCALVERSION "-akedore-umrsrn-v1$ED-NonKSU" $AB FSOCIETY_GPU_AUTOBOOST -d KSU
+  "$S/scripts/config" --file "$S/$O/.config" --set-str LOCALVERSION "-akedore-umrsrn-$MODBY-$REV$ED-NonKSU" $AB FSOCIETY_GPU_AUTOBOOST -d KSU
 fi
 $M olddefconfig
 $M
