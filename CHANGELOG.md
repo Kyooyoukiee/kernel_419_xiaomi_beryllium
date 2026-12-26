@@ -37,7 +37,7 @@ Two builds from one source: **KSU** (`CONFIG_KSU=y`) and **NonKSU** (no root).
 - Adapted to this tree: `files_lookup_fd_rcu` -> `fcheck_files`, and no
   `ima_post_create_tmpfile` call. `avc.c`, `memory.c` and `task_mmu.c` are
   unchanged because the equivalent hooks were already present.
-- Tested: boots on Infinity X 4.1, `nm version` reports 24, the susfs userspace
+- Tested: boots on Infinity X 3.12, `nm version` reports 24, the susfs userspace
   module talks to the new kernel, and dmesg shows no BUG, Oops or WARNING.
 
 ## BakaSU upgrade
