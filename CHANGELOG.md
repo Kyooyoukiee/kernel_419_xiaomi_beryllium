@@ -3,18 +3,59 @@
 POCO F1 (beryllium / SDM845). Base: **Aozora 4.19** by Kaiyaa77 (Linux
 4.19.325, CLO cip135-st19). Everything below is on top of that base.
 
-Version string reports `5.10.245-akedore-umrsrn-v1-KSU` / `-NonKSU` (TEST builds:
-`5.10.245-fsociety-umrsrn-v1-*`) (Aozora spoofs the
-KERNELVERSION to 5.10.245; the real base is 4.19.325).
+Fork of umrsrn's AKEDORE kernel (github.com/umrsrn1318/kernel_419_xiaomi_beryllium),
+modified by Kyooyoukiee: NoMount v2.4.0, BakaSU, SUSFS v2.4.0 port.
 
-Root variant (TEST2.0 and later): **KernelSU 32704** — backslashxx/KernelSU, the
-official-compatible driver (`KernelSU` submodule), paired with the **official
-KernelSU manager v3.3.1 (32704)**. TEST1.x used KernelSU-Next 33219 + SUSFS
-(sections below).
+Version string reports `5.10.245-akedore-umrsrn-Kyooyoukiee-v1-nomount-KSU` /
+`-NonKSU` (Aozora spoofs the KERNELVERSION to 5.10.245; the real base is
+4.19.325).
+
+Root variant: **BakaSU** (built-in) with SUSFS v2.4.0 and NoMount v2.4.0.
+Older builds used ReSukiSU (v1), KernelSU 32704 (TEST2.0+) and KernelSU-Next
+(TEST1.x); those sections below are history.
 
 Two builds from one source: **KSU** (`CONFIG_KSU=y`) and **NonKSU** (no root).
 
 ---
+
+## Build naming
+
+- `build_akedore.sh`: new `MODBY` and `REV` variables (defaults `Kyooyoukiee`
+  and `v1-nomount`) are added to the kernel version string and used as
+  `KBUILD_BUILD_USER` / `KBUILD_BUILD_HOST`.
+- Override without editing the file: `REV=v1.1 ./build_akedore.sh ksu`.
+- The original author's name (umrsrn) stays in the version string.
+
+## SUSFS v2.4.0 port
+
+- `SUSFS_VERSION` v2.3.0 -> **v2.4.0**. Hooks updated in `namei`, `namespace`,
+  `readdir`, `stat`, `statfs`, `notify/fdinfo`, `proc/{base,cmdline,fd}`,
+  `proc_namespace` and `super`. Core changes in `fs/susfs.c`,
+  `include/linux/susfs.h` and `include/linux/susfs_def.h`.
+- Source: INFIYOP/android_kernel_xiaomi_sdm660_419 (`dd62b824`, JackA1ltman
+  NonGKI 4.19 patch), merged by hand into this sdm845 tree.
+- Adapted to this tree: `files_lookup_fd_rcu` -> `fcheck_files`, and no
+  `ima_post_create_tmpfile` call. `avc.c`, `memory.c` and `task_mmu.c` are
+  unchanged because the equivalent hooks were already present.
+- Tested: boots on Infinity X 4.1, `nm version` reports 24, the susfs userspace
+  module talks to the new kernel, and dmesg shows no BUG, Oops or WARNING.
+
+## BakaSU upgrade
+
+- **Root**: ReSukiSU (`239e1e8`, 35171) replaced by BakaSU (`fa2d5e6`).
+- **SUSFS**: ported `sus_path_uid_filter` and `priority_uid_filter` (from
+  INFIYOP `db608a4a`) onto the SUSFS v2.3.0 tree, before the v2.4.0 update.
+  Files: `fs/susfs.c`, `include/linux/susfs.h`, `include/linux/susfs_def.h`,
+  `kernel/sys.c`, `block/ioprio.c`.
+- **defconfig**: `CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS=y` and
+  `CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER=y` are set explicitly (BakaSU leaves
+  HIDE_SYMBOLS off by default).
+- **Manager**: KernelSU official v3.3.x, ReSukiSU or BakaSU manager all work.
+  Official v3.0.0 - v3.2.x do not: they send app profile version 2, while the
+  driver only accepts version 4.
+- **Version code**: the driver reports 30701 when the `KernelSU` submodule is
+  fetched with `--depth=1`; with full history it is about 35.3k. Run
+  `git -C KernelSU fetch --unshallow` before building for the real number.
 
 ## NoMount upgrade
 
@@ -24,17 +65,6 @@ Two builds from one source: **KSU** (`CONFIG_KSU=y`) and **NonKSU** (no root).
   hooks needed). Now lives in `fs/nomount/`, `CONFIG_NOMOUNT=y`.
 - The NoMount metamodule from the maxsteeel release (userspace `nm`) must be
   used with this kernel; the old v10 userspace no longer talks to the driver.
-
-## BakaSU upgrade
-
-- **Root**: ReSukiSU (239e1e8, 35171) replaced by BakaSU (fa2d5e6).
-- **SUSFS**: ported sus_path_uid_filter and priority_uid_filter to the 4.19
-  SUSFS v2.3.0 tree (from INFIYOP/android_kernel_xiaomi_sdm660_419 db608a4a).
-  Files: fs/susfs.c, include/linux/susfs.h, include/linux/susfs_def.h,
-  kernel/sys.c, block/ioprio.c.
-- **defconfig**: CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS=y and
-  CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER=y (BakaSU defaults HIDE_SYMBOLS off).
-- Manager: BakaSU latest version.
 
 ---
 
@@ -326,5 +356,9 @@ force-warm-reboot idea · Sultan Alsawaf — cycle-count clear fix ·
 Stanislav Fomichev — upstream BPF bind patch · Beryllium-Labs / jiro28 — 4.19
 backport reference · the Linux kernel & CodeLinaro / Qualcomm sources · the
 POCO F1 / SDM845 community.
+
+AKEDORE kernel by umrsrn (umrsrn1318) · this fork by Kyooyoukiee ·
+Baka-SU team and ReSukiSU team — BakaSU (formerly ReSukiSU) ·
+maxsteeel — NoMount · INFIYOP and JackA1ltman — SUSFS 4.19 ports.
 
 Licensed under GPL-2.0.
